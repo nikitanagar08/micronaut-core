@@ -1,0 +1,75 @@
+package io.micronaut.inject;
+
+import io.micronaut.context.bean.definition.builder.BeanDefinitionBuilder;
+import io.micronaut.context.bean.definition.builder.BeanDefinitionInjectionPoint;
+import io.micronaut.context.bean.definition.builder.FieldDefinition;
+import io.micronaut.core.annotation.AnnotationMetadata;
+import io.micronaut.core.util.Toggleable;
+import io.micronaut.inject.ast.ClassElement;
+import io.micronaut.inject.ast.FieldElement;
+import io.micronaut.inject.ast.MethodElement;
+import io.micronaut.inject.utils.BeanInjectionUtils;
+import io.micronaut.inject.visitor.VisitorContext;
+import io.micronaut.inject.writer.OriginatingElements;
+
+import java.util.List;
+
+import static io.micronaut.inject.utils.BeanInjectionUtils.createFieldDefinition;
+import static io.micronaut.inject.utils.BeanInjectionUtils.createMethodDefinition;
+
+/**
+ * Micronaut {@link BeanDefinitionBuilder} variant that operates on {@link io.micronaut.inject.ast.Element} inputs.
+ *
+ * @param <R> The builder result type
+ * @author Denis Stepanov
+ * @since 5.0
+ */
+public interface ElementBeanDefinitionBuilder<R> extends BeanDefinitionBuilder<ClassElement, MethodElement, FieldElement, List<R>>, OriginatingElements, Toggleable {
+
+    default void addPostConstruct(MethodElement methodElement, boolean reflectionRequired, VisitorContext visitorContext) {
+        addPostConstruct(createMethodDefinition(methodElement.getOwningType(), methodElement, methodElement, reflectionRequired, visitorContext));
+    }
+
+    default void addPreDestroy(MethodElement methodElement, boolean reflectionRequired, VisitorContext visitorContext) {
+        addPreDestroy(createMethodDefinition(methodElement.getOwningType(), methodElement, methodElement, reflectionRequired, visitorContext));
+    }
+
+    default void addFieldInjection(FieldElement fieldElement, boolean reflectionRequired, VisitorContext visitorContext) {
+        addFieldInjection(createFieldDefinition(fieldElement.getOwningType(), fieldElement, reflectionRequired, visitorContext));
+    }
+
+    default void addMethodInjection(MethodElement methodElement, boolean reflectionRequired, VisitorContext visitorContext) {
+        addMethodInjection(createMethodDefinition(methodElement.getOwningType(), methodElement, methodElement, reflectionRequired, visitorContext));
+    }
+
+    default void addFieldPropertyInjection(FieldElement fieldElement,
+                                           AnnotationMetadata annotationMetadata,
+                                           boolean reflectionRequired,
+                                           boolean isOptional,
+                                           VisitorContext visitorContext) {
+        BeanDefinitionInjectionPoint<ClassElement> injectionPoint = BeanInjectionUtils.createValueInjectionPoint(
+            fieldElement.getOwningType(),
+            fieldElement.getGenericType(),
+            annotationMetadata,
+            reflectionRequired,
+            fieldElement.getName(),
+            visitorContext
+        );
+        addFieldInjection(
+            new FieldDefinition<>(
+                fieldElement,
+                annotationMetadata,
+                injectionPoint,
+                reflectionRequired,
+                isOptional)
+        );
+    }
+
+    default void addFieldPropertyInjection(FieldElement fieldElement,
+                                           AnnotationMetadata annotationMetadata,
+                                           boolean reflectionRequired, VisitorContext visitorContext) {
+        addFieldPropertyInjection(fieldElement, annotationMetadata, reflectionRequired, !InjectionPoint.isInjectionRequired(fieldElement), visitorContext);
+    }
+
+
+}

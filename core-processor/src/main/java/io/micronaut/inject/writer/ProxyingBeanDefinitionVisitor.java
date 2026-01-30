@@ -15,10 +15,6 @@
  */
 package io.micronaut.inject.writer;
 
-import io.micronaut.core.annotation.AnnotationValue;
-import io.micronaut.inject.ast.MethodElement;
-import io.micronaut.inject.ast.TypedElement;
-
 /**
  * Extends {@link BeanDefinitionVisitor} and adds access to the proxied type name.
  *
@@ -26,29 +22,4 @@ import io.micronaut.inject.ast.TypedElement;
  * @since 1.0
  */
 public interface ProxyingBeanDefinitionVisitor extends BeanDefinitionVisitor {
-
-    /**
-     * visitInterceptorTypes.
-     *
-     * @param interceptorBinding the interceptor binding
-     */
-    void visitInterceptorBinding(AnnotationValue<?>... interceptorBinding);
-
-    /**
-     * The visitor for introduction methods.
-     *
-     * @param beanType      The bean type
-     * @param methodElement The method element
-     * @since 5.0
-     */
-    void visitIntroductionMethod(TypedElement beanType, MethodElement methodElement);
-
-    /**
-     * The visitor for around methods.
-     *
-     * @param beanType      The bean type
-     * @param methodElement The method element
-     * @since 5.0
-     */
-    void visitAroundMethod(TypedElement beanType, MethodElement methodElement);
 }

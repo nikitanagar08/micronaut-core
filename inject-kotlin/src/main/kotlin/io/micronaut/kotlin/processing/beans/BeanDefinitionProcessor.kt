@@ -26,10 +26,11 @@ import com.google.devtools.ksp.symbol.KSFile
 import com.google.devtools.ksp.symbol.Modifier
 import io.micronaut.core.annotation.Generated
 import io.micronaut.core.annotation.Vetoed
+import io.micronaut.inject.DefaultElementBeanDefinitionBuilderFactory
 import io.micronaut.inject.processing.BeanDefinitionCreatorFactory
 import io.micronaut.inject.processing.ProcessingException
-import io.micronaut.inject.writer.BeanDefinitionVisitor
 import io.micronaut.inject.writer.BeanDefinitionWriter
+import io.micronaut.inject.writer.BeanDefinitionVisitor
 import io.micronaut.kotlin.processing.KotlinOutputVisitor
 import io.micronaut.kotlin.processing.visitor.KotlinClassElement
 import io.micronaut.kotlin.processing.visitor.KotlinNativeElement
@@ -90,8 +91,9 @@ internal class BeanDefinitionProcessor(private val environment: SymbolProcessorE
                 }
                 try {
                     val outputVisitor = KotlinOutputVisitor(environment, visitorContext)
-                    val produce = BeanDefinitionCreatorFactory.produce(classElement, visitorContext)
-                    for (writer in produce.build()) {
+                    val beanDefinitionFactor = DefaultElementBeanDefinitionBuilderFactory(visitorContext)
+                    BeanDefinitionCreatorFactory.produce(classElement, beanDefinitionFactor, visitorContext)
+                    for (writer in beanDefinitionFactor.classes) {
                         if (processed.add(writer.beanDefinitionName)) {
                             writer.visitBeanDefinitionEnd()
                             processBeanDefinitions(writer, outputVisitor)

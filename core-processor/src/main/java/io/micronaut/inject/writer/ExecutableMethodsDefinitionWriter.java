@@ -16,12 +16,16 @@
 package io.micronaut.inject.writer;
 
 import io.micronaut.context.AbstractExecutableMethodsDefinition;
+import io.micronaut.context.annotation.Executable;
+import io.micronaut.context.bean.definition.builder.Builder;
 import io.micronaut.core.annotation.AnnotationMetadata;
 import io.micronaut.core.annotation.Generated;
 import io.micronaut.core.annotation.Internal;
 import io.micronaut.core.reflect.ReflectionUtils;
 import io.micronaut.core.type.Argument;
 import io.micronaut.inject.ExecutableMethod;
+import io.micronaut.inject.ExecutableMethodsDefinition;
+import io.micronaut.inject.OutputObjectDef;
 import io.micronaut.inject.annotation.AnnotationMetadataGenUtils;
 import io.micronaut.inject.annotation.AnnotationMetadataHierarchy;
 import io.micronaut.inject.annotation.AnnotationMetadataReference;
@@ -29,7 +33,6 @@ import io.micronaut.inject.annotation.MutableAnnotationMetadata;
 import io.micronaut.inject.ast.ClassElement;
 import io.micronaut.inject.ast.MethodElement;
 import io.micronaut.inject.ast.TypedElement;
-import io.micronaut.inject.visitor.VisitorContext;
 import io.micronaut.sourcegen.model.ClassDef;
 import io.micronaut.sourcegen.model.ClassTypeDef;
 import io.micronaut.sourcegen.model.ExpressionDef;
@@ -40,8 +43,6 @@ import io.micronaut.sourcegen.model.TypeDef;
 import org.jspecify.annotations.NullUnmarked;
 
 import javax.lang.model.element.Modifier;
-import java.io.IOException;
-import java.io.OutputStream;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -66,10 +67,12 @@ import java.util.stream.IntStream;
  */
 @NullUnmarked
 @Internal
-public class ExecutableMethodsDefinitionWriter implements ClassOutputWriter {
+public class ExecutableMethodsDefinitionWriter implements Builder<OutputObjectDef> {
     public static final String CLASS_SUFFIX = "$Exec";
 
     public static final Method GET_EXECUTABLE_AT_INDEX_METHOD = ReflectionUtils.getRequiredInternalMethod(AbstractExecutableMethodsDefinition.class, "getExecutableMethodByIndex", int.class);
+
+    public static final Method REQUIRES_METHOD_PROCESSING_METHOD = ReflectionUtils.getRequiredInternalMethod(ExecutableMethodsDefinition.class, "requiresMethodProcessing");
 
     private static final Constructor<?> METHOD_REFERENCE_CONSTRUCTOR = ReflectionUtils.getRequiredInternalConstructor(
         AbstractExecutableMethodsDefinition.MethodReference.class,
@@ -106,23 +109,31 @@ public class ExecutableMethodsDefinitionWriter implements ClassOutputWriter {
     private final EvaluatedExpressionProcessor evaluatedExpressionProcessor;
 
     private final OriginatingElements originatingElements;
-    private final VisitorContext visitorContext;
-
-    private byte[] output;
+    private boolean requiresMethodProcessing;
 
     public ExecutableMethodsDefinitionWriter(EvaluatedExpressionProcessor evaluatedExpressionProcessor,
                                              AnnotationMetadata annotationMetadataWithDefaults,
                                              String beanDefinitionClassName,
                                              String beanDefinitionReferenceClassName,
-                                             OriginatingElements originatingElements, VisitorContext visitorContext) {
+                                             OriginatingElements originatingElements) {
         this.originatingElements = originatingElements;
         this.annotationMetadataWithDefaults = annotationMetadataWithDefaults;
         this.evaluatedExpressionProcessor = evaluatedExpressionProcessor;
         this.className = beanDefinitionClassName + CLASS_SUFFIX;
-        this.visitorContext = visitorContext;
         this.thisType = ClassTypeDef.of(className);
         this.beanDefinitionReferenceClassName = beanDefinitionReferenceClassName;
         this.methodDispatchWriter = new DispatchWriter(className);
+    }
+
+    /**
+     * By default, when the {@link io.micronaut.context.BeanContext} is started, the
+     * {@link io.micronaut.context.processor.ExecutableMethodProcessor} instances unless this method returns true.
+     *
+     * @return Whether the bean definition requires method processing
+     * @see io.micronaut.context.annotation.Executable#processOnStartup()
+     */
+    public boolean requiresMethodProcessing() {
+        return requiresMethodProcessing;
     }
 
     /**
@@ -201,45 +212,54 @@ public class ExecutableMethodsDefinitionWriter implements ClassOutputWriter {
      * @param methodElement                    The method element
      * @param interceptedProxyType             The intercepted proxy type
      * @param interceptedProxyBridgeMethod     The intercepted proxy bridge method
-     * @return The method index
      */
-    public int visitExecutableMethod(TypedElement declaringType,
+    public void visitExecutableMethod(TypedElement declaringType,
                                      MethodElement methodElement,
                                      ClassTypeDef interceptedProxyType,
                                      MethodDef interceptedProxyBridgeMethod) {
+        boolean preprocess = methodElement.isTrue(Executable.class, Executable.MEMBER_PROCESS_ON_STARTUP);
+        if (preprocess) {
+            requiresMethodProcessing = true;
+        }
+
         evaluatedExpressionProcessor.processEvaluatedExpressions(methodElement);
 
-        String methodKey = methodElement.getName() +
+        String methodKey = createKey(methodElement);
+
+        int index = addedMethods.indexOf(methodKey);
+        if (index > -1) {
+            return;
+        }
+        addedMethods.add(methodKey);
+        if (interceptedProxyType == null) {
+            methodDispatchWriter.addMethod(declaringType, methodElement);
+        } else {
+            methodDispatchWriter.addInterceptedMethod(declaringType, methodElement, interceptedProxyType, interceptedProxyBridgeMethod);
+        }
+    }
+
+    private String createKey(MethodElement methodElement) {
+        return methodElement.getName() +
             "(" +
             Arrays.stream(methodElement.getSuspendParameters())
                 .map(p -> toTypeString(p.getType()))
                 .collect(Collectors.joining(",")) +
             ")";
-
-        int index = addedMethods.indexOf(methodKey);
-        if (index > -1) {
-            return index;
-        }
-        addedMethods.add(methodKey);
-        if (interceptedProxyType == null) {
-            return methodDispatchWriter.addMethod(declaringType, methodElement);
-        } else {
-            return methodDispatchWriter.addInterceptedMethod(declaringType, methodElement, interceptedProxyType, interceptedProxyBridgeMethod);
-        }
     }
 
-    @Override
-    public void accept(ClassWriterOutputVisitor classWriterOutputVisitor) throws IOException {
-        try (OutputStream outputStream = classWriterOutputVisitor.visitClass(className, originatingElements.getOriginatingElements())) {
-            outputStream.write(output);
+    public int findIndexOfExecutableMethod(MethodElement methodElement) {
+        int index = addedMethods.indexOf(createKey(methodElement));
+        if (index == -1) {
+            throw new IllegalStateException("Cannot find the method: " + methodElement);
         }
-        output = null;
+        return index;
     }
 
     /**
      * Invoke to build the class model.
      */
-    public final void visitDefinitionEnd() {
+    @Override
+    public final OutputObjectDef build() {
         Map<String, MethodDef> loadTypeMethods = new LinkedHashMap<>();
 
         ClassTypeDef thisType = ClassTypeDef.of(className);
@@ -326,13 +346,17 @@ public class ExecutableMethodsDefinitionWriter implements ClassOutputWriter {
         if (getTargetMethodByIndex != null) {
             classDefBuilder.addMethod(getTargetMethodByIndex);
         }
+        classDefBuilder.addMethod(
+            MethodDef.override(REQUIRES_METHOD_PROCESSING_METHOD).build((aThis, methodParameters) ->
+                ExpressionDef.constant(requiresMethodProcessing).returning())
+        );
 
         if (methodDispatchWriter.getDispatchTargets().size() > MIN_METHODS_TO_GENERATE_GET_METHOD) {
             classDefBuilder.addMethod(buildGetMethod());
         }
         loadTypeMethods.values().forEach(classDefBuilder::addMethod);
 
-        output = ByteCodeWriterUtils.writeByteCode(classDefBuilder.build(), visitorContext);
+        return new OutputObjectDef(classDefBuilder.build(), null, originatingElements);
     }
 
     private MethodDef buildGetMethod() {
