@@ -637,7 +637,6 @@ public final class BeanDefinitionWriter implements BeanElement, Toggleable, Elem
     private final String beanDefinitionName;
     private final TypeDef beanTypeDef;
     private final Map<String, MethodDef> loadTypeMethods = new LinkedHashMap<>();
-    private final String packageName;
     private final ClassTypeDef beanDefinitionTypeDef;
     private final boolean isInterface;
     private final boolean isAbstract;
@@ -722,7 +721,6 @@ public final class BeanDefinitionWriter implements BeanElement, Toggleable, Elem
             constructorDefinition,
             constructorDefinition.constructorElement().getOwningType(),
             constructorDefinition.constructorElement().getOwningType(),
-            constructorDefinition.constructorElement().getOwningType().getPackageName(),
             beanDefinitionName == null ? getBeanDefinitionName(
                 constructorDefinition.constructorElement().getOwningType().getPackageName(),
                 constructorDefinition.constructorElement().getOwningType().getSimpleName()
@@ -744,7 +742,6 @@ public final class BeanDefinitionWriter implements BeanElement, Toggleable, Elem
             factoryFieldDefinition,
             factoryFieldDefinition.fieldElement(),
             factoryFieldDefinition.fieldElement().getGenericField(),
-            factoryFieldDefinition.fieldElement().getGenericField().getPackageName(),
             getBeanDefinitionName(factoryFieldDefinition.fieldElement()),
             false,
             null,
@@ -762,7 +759,6 @@ public final class BeanDefinitionWriter implements BeanElement, Toggleable, Elem
             factoryMethodDefinition,
             factoryMethodDefinition.methodElement(),
             factoryMethodDefinition.methodElement().getGenericReturnType(),
-            factoryMethodDefinition.methodElement().getGenericReturnType().getPackageName(),
             getBeanDefinitionName(factoryMethodDefinition.methodElement(), uniqueIdentifier),
             false,
             null,
@@ -776,7 +772,6 @@ public final class BeanDefinitionWriter implements BeanElement, Toggleable, Elem
     private BeanDefinitionWriter(MemberDefinition<ClassElement> elementProducerDefinition,
                                  Element beanProducingElement,
                                  ClassElement beanType,
-                                 String packageName,
                                  String beanDefinitionName,
                                  boolean isAbstractBean,
                                  @Nullable
@@ -791,7 +786,6 @@ public final class BeanDefinitionWriter implements BeanElement, Toggleable, Elem
         this.isInterface = beanType.isInterface();
         this.isAbstract = isAbstractBean;
         this.beanTypeElement = beanType;
-        this.packageName = packageName;
         this.annotationMetadata = annotationMetadata == null ? beanProducingElement.getTargetAnnotationMetadata() : annotationMetadata;
         this.beanDefinitionTypeDef = ClassTypeDef.of(beanDefinitionName);
         this.beanTypeDef = TypeDef.erasure(beanTypeElement);
