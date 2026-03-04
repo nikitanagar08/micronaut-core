@@ -225,7 +225,13 @@ import static io.micronaut.inject.visitor.BeanElementVisitor.VISITORS;
  */
 @NullUnmarked
 @Internal
-public final class BeanDefinitionWriter implements BeanDefinitionVisitor, BeanElement, Toggleable, ElementBeanDefinitionBuilder<OutputObjectDef> {
+public final class BeanDefinitionWriter implements BeanElement, Toggleable, ElementBeanDefinitionBuilder<OutputObjectDef> {
+
+    /**
+     * The suffix use for generated AOP intercepted types.
+     */
+    public static final String PROXY_SUFFIX = BeanDefinitionVisitor.PROXY_SUFFIX;
+
     @NextMajorVersion("Inline as true")
     public static final String OMIT_CONFPROP_INJECTION_POINTS = "micronaut.processing.omit.confprop.injectpoints";
 
@@ -888,10 +894,6 @@ public final class BeanDefinitionWriter implements BeanDefinitionVisitor, BeanEl
     }
 
     private void applyConfigurationInjectionIfNecessary(AnnotationMetadata annotationMetadata) {
-//        if (beanTypeElement.isRecord()) {
-//            // !annotationMetadata.hasAnnotation(ConfigurationInject.class)
-//            return;
-//        }
         if (annotationMetadata.hasAnnotation(RequiresValidation.class)) {
             setValidated(true);
         }
@@ -1021,7 +1023,9 @@ public final class BeanDefinitionWriter implements BeanDefinitionVisitor, BeanEl
         return "$" + className;
     }
 
-    @Override
+    /**
+     * @return The type arguments
+     */
     public ClassElement[] getTypeArguments() {
         if (hasTypeArguments()) {
             final Map<String, ClassElement> args = this.typeArguments.get(this.getBeanTypeName());
@@ -1029,38 +1033,50 @@ public final class BeanDefinitionWriter implements BeanDefinitionVisitor, BeanEl
                 return args.values().toArray(ClassElement.ZERO_CLASS_ELEMENTS);
             }
         }
-        return BeanDefinitionVisitor.super.getTypeArguments();
+        return ClassElement.ZERO_CLASS_ELEMENTS;
     }
 
-    @Override
+    /**
+     * @return Is interface
+     */
     public boolean isInterface() {
         return isInterface;
     }
 
-    @Override
+    /**
+     * @param interfaceType An interface to add
+     */
     public void visitBeanDefinitionInterface(Class<? extends BeanDefinition> interfaceType) {
         this.classDefBuilder.addSuperinterface(TypeDef.of(interfaceType));
     }
 
-    @Override
+    /**
+     * @param name Visit the super bean definition
+     */
     public void visitSuperBeanDefinition(String name) {
         this.superBeanDefinition = true;
         this.superType = ClassTypeDef.of(name);
         classDefBuilder.superclass(superType);
     }
 
-    @Override
+    /**
+     * @param beanName Visit a super bean factory
+     */
     public void visitSuperBeanDefinitionFactory(String beanName) {
         this.superBeanDefinition = false;
         this.isSuperFactory = true;
     }
 
-    @Override
+    /**
+     * @return Teh bean type name
+     */
     public String getBeanTypeName() {
         return beanFullClassName;
     }
 
-    @Override
+    /**
+     * @param validated If the bean is validated
+     */
     public void setValidated(boolean validated) {
         if (validated) {
             if (!this.validated) {
@@ -1074,7 +1090,9 @@ public final class BeanDefinitionWriter implements BeanDefinitionVisitor, BeanEl
         }
     }
 
-    @Override
+    /**
+     * @param typeName The intercepted type
+     */
     public void setInterceptedType(String typeName) {
         if (typeName != null) {
             classDefBuilder.addSuperinterface(TypeDef.of(AdvisedBeanType.class));
@@ -1082,17 +1100,23 @@ public final class BeanDefinitionWriter implements BeanDefinitionVisitor, BeanEl
         this.interceptedType = typeName;
     }
 
-    @Override
+    /**
+     * @param exposes Teh exposed types
+     */
     public void setExposes(Set<ClassElement> exposes) {
         this.exposes = exposes;
     }
 
-    @Override
+    /**
+     * @return Is validated
+     */
     public boolean isValidated() {
         return validated;
     }
 
-    @Override
+    /**
+     * @return The bean definition name
+     */
     public String getBeanDefinitionName() {
         return beanDefinitionName;
     }
@@ -2585,11 +2609,6 @@ public final class BeanDefinitionWriter implements BeanDefinitionVisitor, BeanEl
     }
 
     @Override
-    public String getPackageName() {
-        return packageName;
-    }
-
-    @Override
     public AnnotationMetadata getAnnotationMetadata() {
         return annotationMetadata;
     }
@@ -2653,11 +2672,10 @@ public final class BeanDefinitionWriter implements BeanDefinitionVisitor, BeanEl
         return putField(fieldElement, fieldDefinition.requiresReflection(), injectMethodSignature, valueExpression, fieldIndex);
     }
 
-    @Override
-    public void visitAnnotationMemberPropertyInjectionPoint(TypedElement annotationMemberBeanType,
-                                                            String annotationMemberProperty,
-                                                            @Nullable String requiredValue,
-                                                            @Nullable String notEqualsValue) {
+    private void visitAnnotationMemberPropertyInjectionPoint(TypedElement annotationMemberBeanType,
+                                                             String annotationMemberProperty,
+                                                             @Nullable String requiredValue,
+                                                             @Nullable String notEqualsValue) {
         ClassElement annotationMemberClassElement = annotationMemberBeanType.getType();
         MethodElement memberPropertyGetter = annotationMemberClassElement.getBeanProperties()
             .stream()
