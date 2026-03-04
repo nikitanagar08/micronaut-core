@@ -27,7 +27,8 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 
 /**
- * Intercepted {@link InstantiatableBeanDefinition}.
+ * Intercepted {@link InstantiatableBeanDefinition} that carries constructor interceptor metadata
+ * for runtime proxy beans.
  *
  * @param <T> The bean definition type
  * @author Denis Stepanov

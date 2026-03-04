@@ -21,18 +21,57 @@ import java.util.List;
  */
 public interface ElementBeanDefinitionBuilderFactory<R> extends BeanDefinitionBuilderFactory<ClassElement, MethodElement, MethodElement, FieldElement, List<R>> {
 
+    /**
+     * Creates a bean definition builder for the given type.
+     *
+     * @param classElement The class element representing the bean
+     * @return The bean definition builder
+     */
     ElementBeanDefinitionBuilder<R> ofType(ClassElement classElement);
 
+    /**
+     * Creates a bean definition builder for the supplied factory method.
+     *
+     * @param methodElement The factory method element
+     * @return The bean definition builder
+     */
     ElementBeanDefinitionBuilder<R> factoryMethod(MethodElement methodElement);
 
+    /**
+     * Creates a bean definition builder for the supplied factory field.
+     *
+     * @param fieldElement The factory field element
+     * @return The bean definition builder
+     */
     ElementBeanDefinitionBuilder<R> factoryField(FieldElement fieldElement);
 
+    /**
+     * Creates an {@link ElementProxyBuilder} that wraps the supplied bean definition with AOP advice.
+     *
+     * @param classElement                The class element being advised
+     * @param annotationMetadata          The annotation metadata describing the advice
+     * @param targetBeanDefinitionBuilder The bean definition builder to proxy
+     * @return The proxy builder
+     */
     ElementProxyBuilder<R> aroundProxy(ClassElement classElement,
                                        AnnotationMetadata annotationMetadata,
                                        ElementBeanDefinitionBuilder<R> targetBeanDefinitionBuilder);
 
+    /**
+     * Creates an introduction proxy builder for the given target type.
+     *
+     * @param target The element being proxied
+     * @return The proxy builder
+     */
     ElementProxyBuilder<R> introductionProxy(ClassElement target);
 
+    /**
+     * Creates an introduction proxy builder using the provided metadata.
+     *
+     * @param proxyName              The proxy class name
+     * @param proxyAnnotationMetadata The proxy annotation metadata
+     * @return The proxy builder
+     */
     ElementProxyBuilder<R> introductionProxy(String proxyName,
                                              AnnotationMetadata proxyAnnotationMetadata);
 

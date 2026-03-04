@@ -21,10 +21,27 @@ public record MethodDefinition<K, M>(M methodElement,
                                      boolean isSetter,
                                      BeanDefinitionInjectionPoint.@Nullable PropertyInjectionPoint<K> booleanInjectionPoint) implements MemberDefinition<K> {
 
+    /**
+     * Creates a method definition.
+     *
+     * @param methodElement      The method element
+     * @param annotationMetadata The annotation metadata
+     * @param injectionPoints    The injection points
+     * @param requiresReflection Whether reflective invocation is required
+     */
     public MethodDefinition(M methodElement, AnnotationMetadata annotationMetadata, List<BeanDefinitionInjectionPoint<K>> injectionPoints, boolean requiresReflection) {
         this(methodElement, annotationMetadata, injectionPoints, requiresReflection, false, false, null);
     }
 
+    /**
+     * Creates a method definition marking the method as a setter if required.
+     *
+     * @param methodElement      The method element
+     * @param annotationMetadata The annotation metadata
+     * @param injectionPoints    The injection points
+     * @param requiresReflection Whether reflective invocation is required
+     * @param isSetter           Whether the method acts as a setter
+     */
     public MethodDefinition(M methodElement, AnnotationMetadata annotationMetadata, List<BeanDefinitionInjectionPoint<K>> injectionPoints, boolean requiresReflection, boolean isSetter) {
         this(methodElement, annotationMetadata, injectionPoints, requiresReflection, false, isSetter, null);
     }

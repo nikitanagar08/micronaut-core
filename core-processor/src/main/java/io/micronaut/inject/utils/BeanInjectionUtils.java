@@ -47,6 +47,15 @@ import java.util.stream.Stream;
  */
 public class BeanInjectionUtils {
 
+    /**
+     * Creates a {@link FieldDefinition} describing injection for the supplied field.
+     *
+     * @param beanType            The declaring bean type
+     * @param fieldElement        The field element
+     * @param requiresReflection  Whether reflective access is required
+     * @param visitorContext      The visitor context
+     * @return The field definition
+     */
     public static FieldDefinition<ClassElement, FieldElement> createFieldDefinition(ClassElement beanType,
                                                                                     FieldElement fieldElement,
                                                                                     boolean requiresReflection,
@@ -60,6 +69,16 @@ public class BeanInjectionUtils {
         );
     }
 
+    /**
+     * Creates a {@link MethodDefinition} describing injection for the supplied method.
+     *
+     * @param beanType            The declaring bean type
+     * @param methodElement       The method element
+     * @param annotationMetadata  The method annotation metadata
+     * @param requiresReflection  Whether reflective access is required
+     * @param visitorContext      The visitor context
+     * @return The method definition
+     */
     public static MethodDefinition<ClassElement, MethodElement> createMethodDefinition(ClassElement beanType,
                                                                                        MethodElement methodElement,
                                                                                        AnnotationMetadata annotationMetadata,
@@ -73,10 +92,25 @@ public class BeanInjectionUtils {
         );
     }
 
+    /**
+     * Creates a {@link ConstructorDefinition} for the supplied constructor.
+     *
+     * @param constructorElement The constructor element
+     * @param visitorContext     The visitor context
+     * @return The constructor definition
+     */
     public static ConstructorDefinition<ClassElement, MethodElement> createConstructorDefinition(MethodElement constructorElement, VisitorContext visitorContext) {
         return createConstructorDefinition(constructorElement, visitorContext, !constructorElement.isAccessible());
     }
 
+    /**
+     * Creates a {@link ConstructorDefinition} for the supplied constructor.
+     *
+     * @param constructorElement  The constructor element
+     * @param visitorContext      The visitor context
+     * @param requiresReflection  Whether reflective access is required
+     * @return The constructor definition
+     */
     public static ConstructorDefinition<ClassElement, MethodElement> createConstructorDefinition(MethodElement constructorElement,
                                                                                                  VisitorContext visitorContext,
                                                                                                  boolean requiresReflection) {
@@ -87,6 +121,15 @@ public class BeanInjectionUtils {
             requiresReflection);
     }
 
+    /**
+     * Creates a {@link ConstructorDefinition} using the provided annotation metadata.
+     *
+     * @param constructorElement  The constructor element
+     * @param annotationMetadata  The annotation metadata
+     * @param visitorContext      The visitor context
+     * @param requiresReflection  Whether reflective access is required
+     * @return The constructor definition
+     */
     public static ConstructorDefinition<ClassElement, MethodElement> createConstructorDefinition(MethodElement constructorElement,
                                                                                                  AnnotationMetadata annotationMetadata,
                                                                                                  VisitorContext visitorContext,
@@ -99,6 +142,17 @@ public class BeanInjectionUtils {
         );
     }
 
+    /**
+     * Creates an injection point for {@link Value} or {@link Property}-driven injection.
+     *
+     * @param beanType            The bean type declaring the injection point
+     * @param genericType         The injected type
+     * @param annotationMetadata  The associated annotation metadata
+     * @param requiresReflection  Whether reflective access is required
+     * @param name                The element name
+     * @param visitorContext      The visitor context
+     * @return The injection point
+     */
     public static BeanDefinitionInjectionPoint<ClassElement> createValueInjectionPoint(ClassElement beanType,
                                                                                        ClassElement genericType,
                                                                                        AnnotationMetadata annotationMetadata,
@@ -136,6 +190,16 @@ public class BeanInjectionUtils {
             .anyMatch(innerType -> innerType.equals(type));
     }
 
+    /**
+     * Resolves the appropriate {@link BeanDefinitionInjectionPoint} for the given element.
+     *
+     * @param beanType            The bean type declaring the injection point
+     * @param genericType         The injected type
+     * @param annotationMetadata  The associated annotation metadata
+     * @param parameterName       The element name
+     * @param visitorContext      The visitor context
+     * @return The injection point
+     */
     public static BeanDefinitionInjectionPoint<ClassElement> getInjectionPoint(ClassElement beanType,
                                                                                ClassElement genericType,
                                                                                AnnotationMetadata annotationMetadata,

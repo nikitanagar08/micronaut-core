@@ -16,6 +16,9 @@ import java.util.List;
  */
 public interface ElementProxyBuilder<R> extends ProxyBuilder<ClassElement, MethodElement, List<R>>, OriginatingElements {
 
+    /**
+     * @return The underlying bean definition builder used to materialize the proxy
+     */
     ElementBeanDefinitionBuilder<R> beanDefinitionBuilder();
 
 }

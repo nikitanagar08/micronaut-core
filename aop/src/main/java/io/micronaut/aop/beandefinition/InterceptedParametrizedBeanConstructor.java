@@ -24,6 +24,11 @@ final class InterceptedParametrizedBeanConstructor<T> implements BeanConstructor
     private final BeanContext beanContext;
     private final AnnotationMetadata annotationMetadata;
 
+    /**
+     * @param interceptedInstantiateBeanDefinition The intercepted bean definition
+     * @param beanResolutionContext                The resolution context
+     * @param beanContext                          The bean context
+     */
     InterceptedParametrizedBeanConstructor(InterceptedParametrizedInstantiateBeanDefinition<T> interceptedInstantiateBeanDefinition,
                                            BeanResolutionContext beanResolutionContext,
                                            BeanContext beanContext) {

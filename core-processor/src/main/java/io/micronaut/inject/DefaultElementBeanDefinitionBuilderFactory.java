@@ -50,6 +50,9 @@ public class DefaultElementBeanDefinitionBuilderFactory implements ElementBeanDe
     private final VisitorContext visitorContext;
     private int uniqueIdentifier;
 
+    /**
+     * @param visitorContext The visitor context backing code generation
+     */
     public DefaultElementBeanDefinitionBuilderFactory(VisitorContext visitorContext) {
         this.visitorContext = visitorContext;
     }
@@ -201,6 +204,13 @@ public class DefaultElementBeanDefinitionBuilderFactory implements ElementBeanDe
         return introductionProxy(ClassElement.of(proxyName, true, proxyAnnotationMetadata, Map.of()), false);
     }
 
+    /**
+     * Creates an introduction proxy writer for the specified target.
+     *
+     * @param target               The element being proxied
+     * @param implementsInterface  Whether the proxy implements the target as an interface
+     * @return The configured proxy writer
+     */
     private ProxyingBeanDefinitionWriter introductionProxy(ClassElement target,
                                                            boolean implementsInterface) {
         AnnotationMetadata annotationMetadata = target.getAnnotationMetadata();

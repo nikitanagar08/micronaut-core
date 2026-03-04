@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Intercepted {@link ParametrizedInstantiatableBeanDefinition}.
+ * Intercepted {@link ParametrizedInstantiatableBeanDefinition} that retains proxy interceptor data.
  *
  * @param <T> The bean definition type
  * @author Denis Stepanov

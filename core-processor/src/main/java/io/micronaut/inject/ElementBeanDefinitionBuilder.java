@@ -26,22 +26,59 @@ import static io.micronaut.inject.utils.BeanInjectionUtils.createMethodDefinitio
  */
 public interface ElementBeanDefinitionBuilder<R> extends BeanDefinitionBuilder<ClassElement, MethodElement, FieldElement, List<R>>, OriginatingElements, Toggleable {
 
+    /**
+     * Registers a {@code @PostConstruct} method on the bean definition.
+     *
+     * @param methodElement      The source method
+     * @param reflectionRequired Whether reflective invocation is required
+     * @param visitorContext     The visitor context
+     */
     default void addPostConstruct(MethodElement methodElement, boolean reflectionRequired, VisitorContext visitorContext) {
         addPostConstruct(createMethodDefinition(methodElement.getOwningType(), methodElement, methodElement, reflectionRequired, visitorContext));
     }
 
+    /**
+     * Registers a {@code @PreDestroy} method on the bean definition.
+     *
+     * @param methodElement      The source method
+     * @param reflectionRequired Whether reflective invocation is required
+     * @param visitorContext     The visitor context
+     */
     default void addPreDestroy(MethodElement methodElement, boolean reflectionRequired, VisitorContext visitorContext) {
         addPreDestroy(createMethodDefinition(methodElement.getOwningType(), methodElement, methodElement, reflectionRequired, visitorContext));
     }
 
+    /**
+     * Adds a field injection point to the bean definition.
+     *
+     * @param fieldElement       The field element
+     * @param reflectionRequired Whether reflective access is required
+     * @param visitorContext     The visitor context
+     */
     default void addFieldInjection(FieldElement fieldElement, boolean reflectionRequired, VisitorContext visitorContext) {
         addFieldInjection(createFieldDefinition(fieldElement.getOwningType(), fieldElement, reflectionRequired, visitorContext));
     }
 
+    /**
+     * Adds a method injection point to the bean definition.
+     *
+     * @param methodElement      The method element
+     * @param reflectionRequired Whether reflective invocation is required
+     * @param visitorContext     The visitor context
+     */
     default void addMethodInjection(MethodElement methodElement, boolean reflectionRequired, VisitorContext visitorContext) {
         addMethodInjection(createMethodDefinition(methodElement.getOwningType(), methodElement, methodElement, reflectionRequired, visitorContext));
     }
 
+    /**
+     * Adds a field property injection point (e.g. {@code @Property}) to the bean definition.
+     *
+     * @param fieldElement       The field element
+     * @param annotationMetadata The annotation metadata associated with the injection
+     * @param reflectionRequired Whether reflective access is required
+     * @param isOptional         Whether the injection is optional
+     * @param visitorContext     The visitor context
+     */
     default void addFieldPropertyInjection(FieldElement fieldElement,
                                            AnnotationMetadata annotationMetadata,
                                            boolean reflectionRequired,
@@ -65,6 +102,14 @@ public interface ElementBeanDefinitionBuilder<R> extends BeanDefinitionBuilder<C
         );
     }
 
+    /**
+     * Adds a field property injection point inferring optionality from {@link io.micronaut.inject.InjectionPoint}.
+     *
+     * @param fieldElement       The field element
+     * @param annotationMetadata The annotation metadata associated with the injection
+     * @param reflectionRequired Whether reflective access is required
+     * @param visitorContext     The visitor context
+     */
     default void addFieldPropertyInjection(FieldElement fieldElement,
                                            AnnotationMetadata annotationMetadata,
                                            boolean reflectionRequired, VisitorContext visitorContext) {

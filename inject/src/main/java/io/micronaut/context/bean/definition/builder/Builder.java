@@ -9,6 +9,9 @@ package io.micronaut.context.bean.definition.builder;
  */
 public interface Builder<R> {
 
+    /**
+     * @return The builder result
+     */
     R build();
 
 }

@@ -64,6 +64,8 @@ abstract sealed class AbstractExecutableMethod<T, R> implements UnsafeExecutable
     private Method method;
 
     /**
+     * Creates a new executable method descriptor.
+     *
      * @param declaringType     The declaring type
      * @param methodName        The method name
      * @param genericReturnType The generic return type
@@ -94,6 +96,8 @@ abstract sealed class AbstractExecutableMethod<T, R> implements UnsafeExecutable
     }
 
     /**
+     * Creates a new executable method descriptor assuming a {@code void} return type.
+     *
      * @param declaringType The declaring type
      * @param methodName    The method name
      */
@@ -196,15 +200,18 @@ abstract sealed class AbstractExecutableMethod<T, R> implements UnsafeExecutable
     }
 
     /**
+     * Invokes the generated method implementation.
+     *
      * @param instance  The instance
      * @param arguments The arguments
-     * @return The result
+     * @return The invocation result
      */
     @Nullable
     protected abstract R invokeInternal(T instance, @Nullable Object[] arguments);
 
     /**
-     * Resolves the annotation metadata for this method. Subclasses
+     * Resolves the annotation metadata for this method. Subclasses may override to supply
+     * pre-computed metadata.
      *
      * @return The {@link AnnotationMetadata}
      */

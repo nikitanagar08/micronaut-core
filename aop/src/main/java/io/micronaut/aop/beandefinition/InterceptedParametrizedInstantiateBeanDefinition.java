@@ -38,11 +38,12 @@ import java.util.Map;
 public interface InterceptedParametrizedInstantiateBeanDefinition<T> extends ParametrizedInstantiatableBeanDefinition<T> {
 
     /**
-     * Resolve the interceptors.
+     * Resolves the interceptors that should wrap instantiation.
      *
      * @param resolutionContext The resolution context
      * @param context           The bean context
-     * @return the construction values
+     * @param constructorValues The constructor argument values
+     * @return The interceptors to apply or {@code null} if none
      */
     default @Nullable List<BeanRegistration<Interceptor<T, T>>> resolveInterceptors(BeanResolutionContext resolutionContext, BeanContext context, @Nullable Object[] constructorValues) {
         return null;
